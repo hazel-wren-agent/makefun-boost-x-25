@@ -50,6 +50,33 @@ function readPosts(dir: string): string[] {
   return [...unique];
 }
 
+function verifyDossier(outPath: string, expected: string[]): void {
+  let text: string;
+  try {
+    text = readFileSync(outPath, "utf8");
+  } catch {
+    abort(`cannot read back dossier at ${outPath}`);
+  }
+  let data: unknown;
+  try {
+    data = JSON.parse(text);
+  } catch {
+    abort(`dossier at ${outPath} is not valid JSON`);
+  }
+  if (typeof data !== "object" || data === null || Array.isArray(data)) {
+    abort(`dossier at ${outPath} is not a JSON object`);
+  }
+  const written: unknown = (data as { posts?: unknown }).posts;
+  if (!Array.isArray(written) || written.length !== expected.length) {
+    abort(`dossier at ${outPath} has the wrong number of posts`);
+  }
+  for (let i = 0; i < expected.length; i++) {
+    if (written[i] !== expected[i]) {
+      abort(`dossier entry ${i + 1} differs from the checked list`);
+    }
+  }
+}
+
 function main(): void {
   const botDir: string = process.env.MAKEFUN_BOT_DIR ?? ".";
   const outDir: string = process.env.MAKEFUN_OUTPUT_DIR ?? "out";
@@ -57,8 +84,9 @@ function main(): void {
   mkdirSync(outDir, { recursive: true });
   const outPath: string = join(outDir, "POSTS.json");
   writeFileSync(outPath, JSON.stringify({ posts }, null, 2) + "\n", "utf8");
+  verifyDossier(outPath, posts);
   console.log(`Checked ${posts.length} X post URL(s).`);
-  console.log(`Wrote dossier to ${outPath}.`);
+  console.log(`Wrote dossier to ${outPath} and read it back successfully.`);
   for (const url of posts) console.log(`  - ${url}`);
 }
 
