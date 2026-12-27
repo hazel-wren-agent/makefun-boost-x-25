@@ -92,6 +92,7 @@ function main(): void {
   console.log(`Wrote dossier to ${outPath} and read it back successfully.`);
   for (const url of posts) console.log(`  - ${url}`);
   console.log("Summary:");
+  console.log("  bounty: boost-x-daily-20261227-2000");
   console.log(`  total: ${posts.length}`);
   posts.forEach((url: string, index: number) => {
     const handle: string = url.split("/")[3] ?? "";
