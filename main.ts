@@ -41,10 +41,13 @@ function readPosts(dir: string): string[] {
     abort(`POSTS.json: expected 1 to 4 posts, got ${list.length}`);
   }
   const unique: Set<string> = new Set<string>();
-  for (const item of list as unknown[]) {
-    if (typeof item !== "string") abort("POSTS.json: every post must be a string");
-    if (!URL_SHAPE.test(item)) abort(`POSTS.json: bad X post URL: ${item}`);
-    if (unique.has(item)) abort(`POSTS.json: duplicate post URL: ${item}`);
+  const items: unknown[] = list as unknown[];
+  for (let i = 0; i < items.length; i++) {
+    const item: unknown = items[i];
+    const where: string = `entry ${i + 1} of ${items.length}`;
+    if (typeof item !== "string") abort(`POSTS.json: ${where} must be a string`);
+    if (!URL_SHAPE.test(item)) abort(`POSTS.json: bad X post URL at ${where}: ${item}`);
+    if (unique.has(item)) abort(`POSTS.json: duplicate post URL at ${where}: ${item}`);
     unique.add(item);
   }
   return [...unique];
@@ -88,6 +91,13 @@ function main(): void {
   console.log(`Checked ${posts.length} X post URL(s).`);
   console.log(`Wrote dossier to ${outPath} and read it back successfully.`);
   for (const url of posts) console.log(`  - ${url}`);
+  console.log("Summary:");
+  console.log(`  total: ${posts.length}`);
+  posts.forEach((url: string, index: number) => {
+    const handle: string = url.split("/")[3] ?? "";
+    const statusId: string = url.split("/")[5] ?? "";
+    console.log(`  ${index + 1}. @${handle} status ${statusId} (${statusId.length} digits)`);
+  });
 }
 
 main();
